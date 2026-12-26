@@ -1,3 +1,4 @@
+
 package dev.fluti.visuals.config;
 
 import java.util.ArrayList;
@@ -8,21 +9,26 @@ public class FlutiConfig {
     public String glintColor = "DEFAULT";
     public boolean hitmarkers = true;
     public String hitmarkerColor = "WHITE";
-    public String hitmarkerStyle = "X";        // X, PLUS, DOT
-    public String hitParticles = "OFF";        // на кожен удар
-    public String critParticles = "OFF";       // на крит
-    public String killBeam = "OFF";            // OFF, LIGHTNING, BLUE, CYAN, GOLD, RED, GREEN, PURPLE, WHITE
-    public String killBurst = "OFF";           // OFF, TOTEM, FIREWORK, HEARTS, SOUL, EXPLOSION, SMOKE, STARS
-    // Предмети в руках (крім блоків)
+    public String hitmarkerStyle = "X";
+    public String hitParticles = "OFF";
+    public String critParticles = "OFF";
+    public String killBeam = "OFF";
+    public String killBurst = "OFF";
+
+    // Held items
     public boolean heldEnabled = false;
     public String heldPreset = "DEFAULT";
     public float hx, hy, hz, hrx, hry, hrz;
     public float hscale = 1f;
+
     // ---- Audio ----
-    public String hitSound = "OFF";            // пресет або FILE:назва.ogg
+    public String hitSound = "OFF";
     public String killSound = "OFF";
-    public float soundVolume = 1.0f, hitPitch = 1.0f, killPitch = 1.0f;
+    public float soundVolume = 1.0f;
+    public float hitPitch = 1.0f;
+    public float killPitch = 1.0f;
     public boolean guiSounds = true;
+
     // ---- Creator ----
     public boolean cinematic = false;
     public float cinematicSmooth = 0.15f;
@@ -32,54 +38,96 @@ public class FlutiConfig {
     public boolean lyricsOn = true;
     public float songVolume = 0.8f;
     public float lyricsY = 48f;
+
     // ---- Settings ----
-    public String lang = "uk";                 // uk, ru, en, pl
+    public String lang = "uk";
     public String theme = "PURPLE";
     public boolean freelook = true;
-    public int freelookKey = 342;              // Left Alt
-    public String markColor = "BLUE";          // BLUE, CYAN, PURPLE, PINK, GOLD, GREEN, RED, WHITE, AUTO
-    public String markFx = "ALL";              // OFF, GLOW, PULSE, ORBIT, ALL
+    public int freelookKey = 342;
+    public String markColor = "BLUE";
+    public String markFx = "ALL";
     public String profile = "Default";
-    public int clipKey = 297;                  // F8
+    public int clipKey = 297;
     public boolean zoomEnabled = true;
-    public int zoomKey = 67;                   // C
+    public int zoomKey = 67;
     public float zoomFactor = 2.5f;
     public String armorWarn = "OFF";
     public float hudOpacity = 0.5f;
     public boolean hudSnap = true;
-    public String trail = "OFF", halo = "OFF", stepFx = "OFF", jumpRing = "OFF", totemFx = "OFF";
-    public String vignette = "OFF", tint = "OFF", weather = "OFF", sky = "OFF";
+
+    public String trail = "OFF";
+    public String halo = "OFF";
+    public String stepFx = "OFF";
+    public String jumpRing = "OFF";
+    public String totemFx = "OFF";
+
+    public String vignette = "OFF";
+    public String tint = "OFF";
+    public String weather = "OFF";
+    public String sky = "OFF";
+
     public List<String> accounts = new ArrayList<>();
     public String activeAccount = "";
-    public int joinDelay = 40;                 // тіків (40 = 2 секунди) до авто-команд після входу
+    public int joinDelay = 40;
+
     public HudCfg info = new HudCfg(true, 190, 4);
     public HudCfg cps = new HudCfg(false, 6, 260);
     public HudCfg biome = new HudCfg(false, 6, 290);
     public HudCfg cooldown = new HudCfg(false, 6, 320);
     public HudCfg target = new HudCfg(false, 300, 120);
-    public boolean wmFps = true, wmPing = true, wmCoords = false, wmTime = false;
+
+    public boolean wmFps = true;
+    public boolean wmPing = true;
+    public boolean wmCoords = false;
+    public boolean wmTime = false;
+
     public float lyricsScale = 3f;
-    public float hitMaxSec = 0.8f, killMaxSec = 1.6f;
+    public float hitMaxSec = 0.8f;
+    public float killMaxSec = 1.6f;
     public int profileKey = -1;
+
     public boolean swordSkin = false;
-    public String swordModel = "METKA";      // METKA, CATANA
+    public String swordModel = "METKA";
     public String swordTarget = "DIAMOND";
-    public String hat = "OFF", hatColor = "STRAW", headRing = "OFF", wings = "OFF";
-    public float hatScale = 1f, ringScale = 1f;
+
+    public String hat = "OFF";
+    public String hatColor = "STRAW";
+    public String headRing = "OFF";
+    public String wings = "OFF";
+
+    public float hatScale = 1f;
+    public float ringScale = 1f;
+
     public boolean god = false;
     public boolean customLobby = true;
     public String lyricsMode = "WORLD";
-    public float lyricsDist = 9f, lyricsWSize = 1f, lyricsScatter = 0.7f, lyricsGlowStr = 0.9f, lyricsOffset = 0f;
-    public boolean lyricsGlow = true, lyricsShadow = true;
-    public int musicNextKey = 77, musicMenuKey = 48;   // M = наступна пісня, 0 = меню музики
+
+    public float lyricsDist = 9f;
+    public float lyricsWSize = 1f;
+    public float lyricsScatter = 0.7f;
+    public float lyricsGlowStr = 0.9f;
+    public float lyricsOffset = 0f;
+
+    public boolean lyricsGlow = true;
+    public boolean lyricsShadow = true;
+
+    public int musicNextKey = 77;
+    public int musicMenuKey = 48;
     public int lyricsColor = 0xFFFFFF;
-    public boolean nowPlaying = true, musicAuto = true;
+
+    public boolean nowPlaying = true;
+    public boolean musicAuto = true;
+
     public HudCfg keys = new HudCfg(false, 6, 350);
+
     public boolean showMarks = true;
     public boolean markDist = true;
+
     public List<Waypoint> waypoints = new ArrayList<>();
+
     // ---- Utilities ----
     public List<Macro> macros = new ArrayList<>();
+
     public HudCfg armor = new HudCfg(true, 6, 6);
     public HudCfg potions = new HudCfg(true, 6, 70);
     public HudCfg ping = new HudCfg(true, 6, 130);
@@ -92,26 +140,37 @@ public class FlutiConfig {
         public int key = -1;
         public transient boolean down;
         public boolean onJoin;
-        public Macro(String command, int key) { this.command = command; this.key = key; }
+
+        public Macro(String command, int key) {
+            this.command = command;
+            this.key = key;
+        }
     }
 
     public static class Waypoint {
-        public String name, dim, server;
+        public String name;
+        public String dim;
+        public String server;
         public double x, y, z;
         public int color;
     }
 
     public static class HudCfg {
-        public boolean enabled; public int x, y;
-        public HudCfg(boolean enabled, int x, int y) { this.enabled = enabled; this.x = x; this.y = y; }
+        public boolean enabled;
+        public int x, y;
+
+        public HudCfg(boolean enabled, int x, int y) {
+            this.enabled = enabled;
+            this.x = x;
+            this.y = y;
+        }
     }
 
     // ---- 0.7.0 Cosmetics & Visuals ----
     public int wingColor = 0xDDE8FF;
     public float wingScale = 1.0f;
     public float wingFlapSpeed = 1.0f;
-    public float hatScale = 1.0f;
-    public int hatColor = 0xE63946;
+
     public int haloColor = 0xFFD166;
     public float haloRadius = 0.42f;
     public float haloSpeed = 1.5f;
@@ -136,7 +195,7 @@ public class FlutiConfig {
     public long soundCooldownMs = 80L;
 
     // ---- 0.7.0 Waypoints & Trap Markers ----
-    public String activeWaypointType = "NORMAL"; // NORMAL or TRAP
+    public String activeWaypointType = "NORMAL";
     public int trapColor = 0x38BDF8;
     public float trapAlpha = 0.35f;
     public boolean trapThroughWalls = true;
@@ -145,7 +204,7 @@ public class FlutiConfig {
     public boolean nightVision = false;
 
     // ---- 0.7.0 Music Player ----
-    public String musicPlaylist = "WINTER_NEW_YEAR"; // WINTER_NEW_YEAR, SUMMER, HALLOWEEN, CUSTOM
+    public String musicPlaylist = "WINTER_NEW_YEAR";
     public boolean musicPaused = false;
     public float musicVolume = 0.75f;
     public int musicTrackIndex = 0;
