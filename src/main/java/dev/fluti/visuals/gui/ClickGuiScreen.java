@@ -1,3 +1,4 @@
+
 package dev.fluti.visuals.gui;
 
 import dev.fluti.visuals.config.ConfigManager;
@@ -34,7 +35,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** ClickGUI 0.6: бічні вкладки + під-вкладки, кнопки з зеленою/червоною обводкою, опис кожної функції, меню можна рухати. */
+/** ClickGUI 0.7: бічні вкладки + під-вкладки, кнопки з зеленою/червоною обводкою, опис кожної функції, меню можна рухати. */
 public class ClickGuiScreen extends Screen {
     private static final String[] TAB_KEYS = {"tab.visuals", "tab.audio", "tab.creator", "tab.utilities", "tab.marks", "tab.profiles", "tab.language", "tab.cosmetics", "tab.models", "tab.friends"};
     private static final String[][] SUBS = {
@@ -68,26 +69,30 @@ public class ClickGuiScreen extends Screen {
         if (cfg.guiSounds) SoundLibrary.ui("block.amethyst_block.chime", 1.6f, 0.5f);
     }
 
-    /** Відкрити меню одразу на потрібній вкладці й під-вкладці (напр. музика: 1, 1). */
     public ClickGuiScreen(int tabIdx, int subIdx) {
         this();
         this.tab = tabIdx;
         this.sub[tabIdx] = subIdx;
     }
 
-    private static int accent() { return Opts.accent(ConfigManager.get().theme); }
+    private static int accent() {
+        return Opts.accent(ConfigManager.get().theme);
+    }
 
-    // ---------------- рядки ----------------
     private interface Row {
         int h();
         void render(DrawContext c, TextRenderer tr, int x, int y, int w, boolean hov);
         int click(double mx, int x, int w, int button);
-        default boolean isSlider() { return false; }
+        default boolean isSlider() {
+            return false;
+        }
     }
 
     private static void outline(DrawContext c, int x, int y, int w, int h, int col) {
-        c.fill(x + 1, y, x + w - 1, y + 1, col); c.fill(x + 1, y + h - 1, x + w - 1, y + h, col);   // зрізані кути
-        c.fill(x, y + 1, x + 1, y + h - 1, col); c.fill(x + w - 1, y + 1, x + w, y + h - 1, col);
+        c.fill(x + 1, y, x + w - 1, y + 1, col);
+        c.fill(x + 1, y + h - 1, x + w - 1, y + h, col);
+        c.fill(x, y + 1, x + 1, y + h - 1, col);
+        c.fill(x + w - 1, y + 1, x + w, y + h - 1, col);
     }
 
     private static void card(DrawContext c, TextRenderer tr, int x, int y, int w, String name, String desc,
@@ -96,62 +101,91 @@ public class ClickGuiScreen extends Screen {
         c.fill(x, y + 1, x + w, y + ROW_H - 1, bg);
         outline(c, x, y, w, ROW_H, edge);
         c.drawText(tr, tr.trimToWidth(name, Math.max(20, w - reserve - 14)), x + 7, y + 4, 0xFFF0F0F8, false);
-        if (desc != null && !desc.isEmpty())
+        if (desc != null && !desc.isEmpty()) {
             c.drawText(tr, tr.trimToWidth(desc, w - 14), x + 7, y + 15, 0xFF8A8AA3, false);
+        }
     }
 
     private static Row header(String text) {
         return new Row() {
-            public int h() { return 14; }
+            public int h() {
+                return 14;
+            }
+
             public void render(DrawContext c, TextRenderer tr, int x, int y, int w, boolean hov) {
                 c.drawText(tr, text, x + 2, y + 4, accent(), false);
                 c.fill(x + tr.getWidth(text) + 8, y + 8, x + w, y + 9, Opts.dim(accent(), 0.35f));
             }
-            public int click(double mx, int x, int w, int b) { return NONE; }
+
+            public int click(double mx, int x, int w, int b) {
+                return NONE;
+            }
         };
     }
 
     private static Row info(String text) {
         return new Row() {
-            public int h() { return 12; }
+            public int h() {
+                return 12;
+            }
+
             public void render(DrawContext c, TextRenderer tr, int x, int y, int w, boolean hov) {
                 c.drawText(tr, tr.trimToWidth(text, w), x + 2, y + 2, 0xFF8888A0, false);
             }
-            public int click(double mx, int x, int w, int b) { return NONE; }
+
+            public int click(double mx, int x, int w, int b) {
+                return NONE;
+            }
         };
     }
 
     private static Row toggle(String id, Supplier<Boolean> g, Consumer<Boolean> s) {
         return new Row() {
-            public int h() { return ROW_H; }
+            public int h() {
+                return ROW_H;
+            }
+
             public void render(DrawContext c, TextRenderer tr, int x, int y, int w, boolean hov) {
                 boolean on = g.get();
                 int bg = on ? (hov ? 0xFF1B3528 : 0xFF14261D) : (hov ? 0xFF292333 : 0xFF211B2A);
                 card(c, tr, x, y, w, Lang.t(id), Lang.d(id), bg, on ? GREEN : EDGE, 42);
-                // Animated-style pill switch: visual state is clear without a plain ON/OFF label.
-                int sx = x + w - 34, sy = y + 8;
+                int sx = x + w - 34;
+                int sy = y + 8;
                 c.fill(sx, sy, sx + 26, sy + 11, on ? 0xFF315E48 : 0xFF51465E);
                 c.fill(sx + 1, sy + 1, sx + 25, sy + 10, on ? 0xFF244936 : 0xFF30283B);
                 int kx = on ? sx + 16 : sx + 3;
                 c.fill(kx, sy + 2, kx + 8, sy + 9, on ? 0xFF79F0A8 : 0xFFB9ADC9);
                 c.fill(kx + 1, sy + 3, kx + 7, sy + 8, 0xFFFFFFFF);
             }
-            public int click(double mx, int x, int w, int b) { boolean n = !g.get(); s.accept(n); return n ? ON : OFF; }
+
+            public int click(double mx, int x, int w, int b) {
+                boolean n = !g.get();
+                s.accept(n);
+                return n ? ON : OFF;
+            }
         };
     }
 
-    private static Supplier<List<String>> fixed(List<String> l) { return () -> l; }
+    private static Supplier<List<String>> fixed(List<String> l) {
+        return () -> l;
+    }
 
-    private static String shown(String v) { return v.startsWith("FILE:") ? v.substring(5) : v; }
+    private static String shown(String v) {
+        return v.startsWith("FILE:") ? v.substring(5) : v;
+    }
 
     private static Row cycle(String id, Supplier<List<String>> opts, Supplier<String> g, Consumer<String> s) {
         return new Row() {
-            public int h() { return ROW_H; }
+            public int h() {
+                return ROW_H;
+            }
+
             public void render(DrawContext c, TextRenderer tr, int x, int y, int w, boolean hov) {
                 String v = "< " + tr.trimToWidth(shown(g.get()), 100) + " >";
                 card(c, tr, x, y, w, Lang.t(id), Lang.d(id), hov ? ROW_HOV : ROW, EDGE, tr.getWidth(v) + 8);
                 c.drawText(tr, v, x + w - 7 - tr.getWidth(v), y + 9, accent(), false);
             }
+
             public int click(double mx, int x, int w, int b) {
                 List<String> o = opts.get();
                 if (o.isEmpty()) return SILENT;
@@ -165,10 +199,14 @@ public class ClickGuiScreen extends Screen {
 
     private static Row slider(String id, float min, float max, Supplier<Float> g, Consumer<Float> s) {
         return new Row() {
-            public int h() { return ROW_H; }
+            public int h() {
+                return ROW_H;
+            }
+
             public void render(DrawContext c, TextRenderer tr, int x, int y, int w, boolean hov) {
                 card(c, tr, x, y, w, Lang.t(id), Lang.d(id), hov ? ROW_HOV : ROW, EDGE, 100);
-                int bx = x + w - 92, bw = 82;
+                int bx = x + w - 92;
+                int bw = 82;
                 float t = (g.get() - min) / (max - min);
                 String val = String.format(Locale.ROOT, "%.2f", g.get());
                 c.drawText(tr, val, bx + bw - tr.getWidth(val), y + 3, 0xFF9999AA, false);
@@ -176,76 +214,122 @@ public class ClickGuiScreen extends Screen {
                 c.fill(bx, y + 14, bx + (int) (bw * t), y + 16, accent());
                 c.fill(bx + (int) (bw * t) - 2, y + 10, bx + (int) (bw * t) + 2, y + 20, 0xFFFFFFFF);
             }
+
             public int click(double mx, int x, int w, int b) {
                 int bx = x + w - 92;
                 float t = (float) Math.max(0, Math.min(1, (mx - bx) / 82.0));
                 s.accept(min + t * (max - min));
                 return SILENT;
             }
-            public boolean isSlider() { return true; }
+
+            public boolean isSlider() {
+                return true;
+            }
         };
     }
 
     private static Row actionText(String label, Runnable r) {
         return new Row() {
-            public int h() { return ROW_H; }
+            public int h() {
+                return ROW_H;
+            }
+
             public void render(DrawContext c, TextRenderer tr, int x, int y, int w, boolean hov) {
                 card(c, tr, x, y, w, label, "", hov ? 0xFF38305E : 0xFF2A2347, accent(), 10);
             }
-            public int click(double mx, int x, int w, int b) { r.run(); return CLICK; }
+
+            public int click(double mx, int x, int w, int b) {
+                r.run();
+                return CLICK;
+            }
         };
     }
 
     private static Row action(String id, Runnable r) {
         return new Row() {
-            public int h() { return ROW_H; }
+            public int h() {
+                return ROW_H;
+            }
+
             public void render(DrawContext c, TextRenderer tr, int x, int y, int w, boolean hov) {
                 card(c, tr, x, y, w, Lang.t(id), Lang.d(id), hov ? 0xFF38305E : 0xFF2A2347, accent(), 10);
             }
-            public int click(double mx, int x, int w, int b) { r.run(); return CLICK; }
+
+            public int click(double mx, int x, int w, int b) {
+                r.run();
+                return CLICK;
+            }
         };
     }
 
     private Row langRow(String code) {
         return new Row() {
-            public int h() { return ROW_H; }
+            public int h() {
+                return ROW_H;
+            }
+
             public void render(DrawContext c, TextRenderer tr, int x, int y, int w, boolean hov) {
                 boolean sel = cfg.lang.equals(code);
                 card(c, tr, x, y, w, Lang.NAMES.get(code), code.toUpperCase(Locale.ROOT),
                         sel ? 0xFF14261D : (hov ? ROW_HOV : ROW), sel ? GREEN : EDGE, 20);
                 if (sel) c.drawText(tr, "OK", x + w - 8 - tr.getWidth("OK"), y + 9, GREEN, false);
             }
-            public int click(double mx, int x, int w, int b) { cfg.lang = code; Lang.load(code); return ON; }
+
+            public int click(double mx, int x, int w, int b) {
+                cfg.lang = code;
+                Lang.load(code);
+                return ON;
+            }
         };
     }
 
     private Row macroRow(FlutiConfig.Macro m) {
         return new Row() {
-            public int h() { return ROW_H; }
+            public int h() {
+                return ROW_H;
+            }
+
             public void render(DrawContext c, TextRenderer tr, int x, int y, int w, boolean hov) {
                 String k = (m.onJoin ? "J " : "") + (listening == m ? "[ ... ]" : "[" + keyName(m.key) + "]");
                 card(c, tr, x, y, w, m.command, "", hov ? ROW_HOV : ROW, listening == m ? accent() : EDGE, tr.getWidth(k) + 30);
                 c.drawText(tr, k, x + w - 24 - tr.getWidth(k), y + 9, accent(), false);
                 c.drawText(tr, "x", x + w - 12, y + 9, 0xFFFF6060, false);
             }
+
             public int click(double mx, int x, int w, int b) {
-                if (mx >= x + w - 20) { cfg.macros.remove(m); if (listening == m) listening = null; return DEL; }
-                if (b == 1) { m.onJoin = !m.onJoin; return m.onJoin ? ON : OFF; }
-                listening = m; return CLICK;
+                if (mx >= x + w - 20) {
+                    cfg.macros.remove(m);
+                    if (listening == m) listening = null;
+                    return DEL;
+                }
+                if (b == 1) {
+                    m.onJoin = !m.onJoin;
+                    return m.onJoin ? ON : OFF;
+                }
+                listening = m;
+                return CLICK;
             }
         };
     }
 
     private Row markRow(FlutiConfig.Waypoint wp) {
         return new Row() {
-            public int h() { return ROW_H; }
+            public int h() {
+                return ROW_H;
+            }
+
             public void render(DrawContext c, TextRenderer tr, int x, int y, int w, boolean hov) {
                 card(c, tr, x, y, w, wp.name, (int) wp.x + " " + (int) wp.y + " " + (int) wp.z,
                         hov ? ROW_HOV : ROW, 0xFF000000 | wp.color, 24);
                 c.drawText(tr, "x", x + w - 12, y + 9, 0xFFFF6060, false);
             }
+
             public int click(double mx, int x, int w, int b) {
-                if (mx >= x + w - 20) { cfg.waypoints.remove(wp); ConfigManager.save(); return DEL; }
+                if (mx >= x + w - 20) {
+                    cfg.waypoints.remove(wp);
+                    ConfigManager.save();
+                    return DEL;
+                }
                 return SILENT;
             }
         };
@@ -253,42 +337,66 @@ public class ClickGuiScreen extends Screen {
 
     private Row keyRow(String id, Supplier<Integer> g, Consumer<Integer> set) {
         return new Row() {
-            public int h() { return ROW_H; }
+            public int h() {
+                return ROW_H;
+            }
+
             public void render(DrawContext c, TextRenderer tr, int x, int y, int w, boolean hov) {
                 String k = id.equals(pickId) ? "[ ... ]" : "[" + keyName(g.get()) + "]";
                 card(c, tr, x, y, w, Lang.t(id), Lang.d(id), hov ? ROW_HOV : ROW, id.equals(pickId) ? accent() : EDGE, tr.getWidth(k) + 10);
                 c.drawText(tr, k, x + w - 7 - tr.getWidth(k), y + 9, accent(), false);
             }
-            public int click(double mx, int x, int w, int b) { pickId = id; pickKey = set; return CLICK; }
+
+            public int click(double mx, int x, int w, int b) {
+                pickId = id;
+                pickKey = set;
+                return CLICK;
+            }
         };
     }
 
-    private void msg(String key) { msgRaw(Lang.get(key)); }
+    private void msg(String key) {
+        msgRaw(Lang.get(key));
+    }
 
     private void msgRaw(String text) {
-        if (client != null && client.player != null) client.player.sendMessage(Text.literal(text), true);
+        if (client != null && client.player != null) {
+            client.player.sendMessage(Text.literal(text), true);
+        }
     }
 
     private static String keyName(int k) {
         return k <= 0 ? "none" : InputUtil.Type.KEYSYM.createFromCode(k).getLocalizedText().getString();
     }
 
-    private Consumer<Float> held(Consumer<Float> set) { return v -> { set.accept(v); cfg.heldPreset = "CUSTOM"; }; }
+    private Consumer<Float> held(Consumer<Float> set) {
+        return v -> {
+            set.accept(v);
+            cfg.heldPreset = "CUSTOM";
+        };
+    }
 
     private static void openDir(Path d) {
-        try { Files.createDirectories(d); } catch (Exception ignored) { }
+        try {
+            Files.createDirectories(d);
+        } catch (Exception ignored) {
+        }
         net.minecraft.util.Util.getOperatingSystem().open(d);
     }
 
     private List<Row> rows() {
         List<Row> r = new ArrayList<>();
         int s = sub[tab];
+
         switch (tab) {
             case 0 -> {
                 switch (s) {
                     case 0 -> {
                         r.add(header(Lang.h("glint")));
-                        r.add(cycle("glint", fixed(List.of(GlintPack.COLORS)), () -> cfg.glintColor, v -> { cfg.glintColor = v; GlintPack.apply(v); }));
+                        r.add(cycle("glint", fixed(List.of(GlintPack.COLORS)), () -> cfg.glintColor, v -> {
+                            cfg.glintColor = v;
+                            GlintPack.apply(v);
+                        }));
                         r.add(header(Lang.h("hit")));
                         r.add(toggle("hitmarkers", () -> cfg.hitmarkers, v -> cfg.hitmarkers = v));
                         r.add(cycle("hmcolor", fixed(Opts.HM_COLOR), () -> cfg.hitmarkerColor, v -> cfg.hitmarkerColor = v));
@@ -336,26 +444,38 @@ public class ClickGuiScreen extends Screen {
                 if (s == 0) {
                     r.add(header(Lang.h("hitsnd")));
                     r.add(cycle("hitsnd", SoundLibrary::options, () -> cfg.hitSound,
-                            v -> { cfg.hitSound = v; SoundLibrary.play(v, cfg.soundVolume, cfg.hitPitch, "hit.ogg", cfg.hitMaxSec); }));
+                            v -> {
+                                cfg.hitSound = v;
+                                SoundLibrary.play(v, cfg.soundVolume, cfg.hitPitch, "hit.ogg", cfg.hitMaxSec);
+                            }));
                     r.add(slider("hitpitch", 0.5f, 2f, () -> cfg.hitPitch, v -> cfg.hitPitch = v));
                     r.add(slider("hitmax", 0.2f, 3f, () -> cfg.hitMaxSec, v -> cfg.hitMaxSec = v));
                     r.add(header(Lang.h("killsnd")));
                     r.add(cycle("killsnd", SoundLibrary::options, () -> cfg.killSound,
-                            v -> { cfg.killSound = v; SoundLibrary.play(v, cfg.soundVolume, cfg.killPitch, "kill.ogg", cfg.killMaxSec); }));
+                            v -> {
+                                cfg.killSound = v;
+                                SoundLibrary.play(v, cfg.soundVolume, cfg.killPitch, "kill.ogg", cfg.killMaxSec);
+                            }));
                     r.add(slider("killpitch", 0.5f, 2f, () -> cfg.killPitch, v -> cfg.killPitch = v));
                     r.add(slider("killmax", 0.2f, 4f, () -> cfg.killMaxSec, v -> cfg.killMaxSec = v));
                     r.add(header(Lang.h("general")));
                     r.add(slider("volume", 0f, 1f, () -> cfg.soundVolume, v -> cfg.soundVolume = v));
                     r.add(toggle("guisnd", () -> cfg.guiSounds, v -> cfg.guiSounds = v));
                     r.add(cycle("armorwarn", SoundLibrary::options, () -> cfg.armorWarn,
-                            v -> { cfg.armorWarn = v; SoundLibrary.play(v, cfg.soundVolume, 1f, "hit.ogg"); }));
+                            v -> {
+                                cfg.armorWarn = v;
+                                SoundLibrary.play(v, cfg.soundVolume, 1f, "hit.ogg");
+                            }));
                     r.add(header(Lang.h("custom")));
                     r.add(action("opensounds", () -> openDir(SoundLibrary.dir())));
                     r.add(info(Lang.i("dropsounds")));
                 } else {
                     r.add(header(Lang.h("song")));
-                    r.add(cycle("song", () -> { List<String> l = new ArrayList<>(LyricsPlayer.songs()); if (l.isEmpty()) l.add(""); return l; },
-                            () -> cfg.song.isEmpty() ? "(none)" : cfg.song, v -> cfg.song = v));
+                    r.add(cycle("song", () -> {
+                        List<String> l = new ArrayList<>(LyricsPlayer.songs());
+                        if (l.isEmpty()) l.add("");
+                        return l;
+                    }, () -> cfg.song.isEmpty() ? "(none)" : cfg.song, v -> cfg.song = v));
                     r.add(action("playsong", () -> LyricsPlayer.toggle(cfg.song)));
                     r.add(action("prevsong", () -> LyricsPlayer.next(-1)));
                     r.add(action("nextsong", () -> LyricsPlayer.next(1)));
@@ -400,7 +520,10 @@ public class ClickGuiScreen extends Screen {
                     r.add(header(Lang.h("privacy")));
                     r.add(toggle("mask", () -> cfg.maskPasswords, v -> cfg.maskPasswords = v));
                     r.add(header(Lang.h("green")));
-                    r.add(toggle("green", () -> cfg.greenScreen, v -> { cfg.greenScreen = v; GreenScreen.apply(v); }));
+                    r.add(toggle("green", () -> cfg.greenScreen, v -> {
+                        cfg.greenScreen = v;
+                        GreenScreen.apply(v);
+                    }));
                 }
             }
             case 3 -> {
@@ -456,8 +579,11 @@ public class ClickGuiScreen extends Screen {
             }
             case 5 -> {
                 r.add(header(Lang.h("profiles")));
-                r.add(cycle("profile", Profiles::names, () -> cfg.profile, v -> Profiles.apply(v)));
-                r.add(action("profexport", () -> { client.keyboard.setClipboard(Profiles.exportJson()); msg("m.copied"); }));
+                r.add(cycle("profile", Profiles::names, () -> cfg.profile, Profiles::apply));
+                r.add(action("profexport", () -> {
+                    client.keyboard.setClipboard(Profiles.exportJson());
+                    msg("m.copied");
+                }));
                 r.add(action("profimport", () -> msg(Profiles.importJson(client.keyboard.getClipboard()) ? "m.imported" : "m.importfail")));
                 r.add(action("restorebackup", () -> msg(Backups.restoreLatest() ? "m.restored" : "m.restorefail")));
                 r.add(keyRow("profilekey", () -> cfg.profileKey, v -> cfg.profileKey = v));
@@ -465,11 +591,18 @@ public class ClickGuiScreen extends Screen {
             }
             case 7 -> {
                 r.add(header(Lang.h("cosm")));
-                r.add(toggle("swordskin", () -> cfg.swordSkin, v -> { cfg.swordSkin = v; CosmeticsPack.apply(); }));
-                r.add(cycle("swordmodel", fixed(CosmeticsPack.MODELS), () -> cfg.swordModel,
-                        v -> { cfg.swordModel = v; if (cfg.swordSkin) CosmeticsPack.apply(); }));
-                r.add(cycle("swordtarget", fixed(CosmeticsPack.TARGETS), () -> cfg.swordTarget,
-                        v -> { cfg.swordTarget = v; if (cfg.swordSkin) CosmeticsPack.apply(); }));
+                r.add(toggle("swordskin", () -> cfg.swordSkin, v -> {
+                    cfg.swordSkin = v;
+                    CosmeticsPack.apply();
+                }));
+                r.add(cycle("swordmodel", fixed(CosmeticsPack.MODELS), () -> cfg.swordModel, v -> {
+                    cfg.swordModel = v;
+                    if (cfg.swordSkin) CosmeticsPack.apply();
+                }));
+                r.add(cycle("swordtarget", fixed(CosmeticsPack.TARGETS), () -> cfg.swordTarget, v -> {
+                    cfg.swordTarget = v;
+                    if (cfg.swordSkin) CosmeticsPack.apply();
+                }));
                 r.add(header(Lang.h("headgear")));
                 r.add(cycle("hat", fixed(List.of("OFF", "CHINESE")), () -> cfg.hat, v -> cfg.hat = v));
                 r.add(slider("hatsize", 0.5f, 2.5f, () -> cfg.hatScale, v -> cfg.hatScale = v));
@@ -484,10 +617,22 @@ public class ClickGuiScreen extends Screen {
                 if (s == 0) {
                     r.add(header("MODEL GALLERY"));
                     r.add(info("Select a cosmetic model to open its settings."));
-                    r.add(actionText("[ HEADBAND ]  " + Lang.get("model.headband"), () -> { cfg.selectedModel = "HEADBAND"; sub[8] = 1; }));
-                    r.add(actionText("[ WINGS ]  " + Lang.get("model.wings"), () -> { cfg.selectedModel = "WINGS"; sub[8] = 1; }));
-                    r.add(actionText("[ HALO ]  " + Lang.get("model.halo"), () -> { cfg.selectedModel = "HALO"; sub[8] = 1; }));
-                    r.add(actionText("[ HAT ]  " + Lang.get("model.hat"), () -> { cfg.selectedModel = "HAT"; sub[8] = 1; }));
+                    r.add(actionText("[ HEADBAND ]  " + Lang.get("model.headband"), () -> {
+                        cfg.selectedModel = "HEADBAND";
+                        sub[8] = 1;
+                    }));
+                    r.add(actionText("[ WINGS ]  " + Lang.get("model.wings"), () -> {
+                        cfg.selectedModel = "WINGS";
+                        sub[8] = 1;
+                    }));
+                    r.add(actionText("[ HALO ]  " + Lang.get("model.halo"), () -> {
+                        cfg.selectedModel = "HALO";
+                        sub[8] = 1;
+                    }));
+                    r.add(actionText("[ HAT ]  " + Lang.get("model.hat"), () -> {
+                        cfg.selectedModel = "HAT";
+                        sub[8] = 1;
+                    }));
                 } else {
                     r.add(header("MODEL SETTINGS / " + cfg.selectedModel));
                     if ("HEADBAND".equals(cfg.selectedModel)) {
@@ -509,7 +654,7 @@ public class ClickGuiScreen extends Screen {
                 for (String friend : new ArrayList<>(cfg.friends)) {
                     boolean online = client != null && client.getNetworkHandler() != null
                             && client.getNetworkHandler().getPlayerList().stream()
-                            .anyMatch(entry -> entry.getProfile().getName().equalsIgnoreCase(friend));
+                            .anyMatch(entry -> entry.getProfile().name().equalsIgnoreCase(friend));
                     r.add(actionText((online ? "● " : "○ ") + friend + "   [×]", () -> cfg.friends.remove(friend)));
                 }
             }
@@ -524,73 +669,129 @@ public class ClickGuiScreen extends Screen {
                 r.add(info(Lang.get("auction.info")));
             }
         }
+
         return r;
     }
 
-    // ---------------- екран ----------------
-    private boolean hasSubs() { return SUBS[tab].length > 1; }
-    private boolean macroField() { return tab == 3 && sub[3] == 2; }
-    private boolean hasField() { return macroField() || tab == 4 || tab == 5 || tab == 9; }
-    private int sIdx() { return tab * 8 + sub[tab]; }
-    private int stripH() { return hasSubs() ? STRIP_H : 0; }
-    private int viewH() { return ph - TOP - 12 - stripH() - (hasField() ? 30 : 0); }
-    private int cx() { return px + SIDE + 8; }
-    private int cw() { return pw - SIDE - 16; }
-    private int ctop() { return py + TOP + 6 + stripH(); }
+    private boolean hasSubs() {
+        return SUBS[tab].length > 1;
+    }
+
+    private boolean macroField() {
+        return tab == 3 && sub[3] == 2;
+    }
+
+    private boolean hasField() {
+        return macroField() || tab == 4 || tab == 5 || tab == 9;
+    }
+
+    private int sIdx() {
+        return tab * 8 + sub[tab];
+    }
+
+    private int stripH() {
+        return hasSubs() ? STRIP_H : 0;
+    }
+
+    private int viewH() {
+        return ph - TOP - 12 - stripH() - (hasField() ? 30 : 0);
+    }
+
+    private int cx() {
+        return px + SIDE + 8;
+    }
+
+    private int cw() {
+        return pw - SIDE - 16;
+    }
+
+    private int ctop() {
+        return py + TOP + 6 + stripH();
+    }
 
     private void clampPos() {
         px = Math.max(0, Math.min(width - pw, px));
         py = Math.max(0, Math.min(height - ph, py));
-        memX = px; memY = py;
+        memX = px;
+        memY = py;
     }
 
-    @Override protected void init() {
+    @Override
+    protected void init() {
         pw = Math.min(410, width - 16);
         ph = Math.min(290, height - 16);
-        if (memX == Integer.MIN_VALUE) { px = (width - pw) / 2; py = (height - ph) / 2; }
-        else { px = memX; py = memY; }
+
+        if (memX == Integer.MIN_VALUE) {
+            px = (width - pw) / 2;
+            py = (height - ph) / 2;
+        } else {
+            px = memX;
+            py = memY;
+        }
+
         clampPos();
 
         cmdField = new TextFieldWidget(textRenderer, 0, 0, 100, 20, Text.literal("cmd"));
         cmdField.setMaxLength(100);
+
         addBtn = ButtonWidget.builder(Text.literal("+"), b -> {
             String t = cmdField.getText().trim();
             if (t.isEmpty() || cfg.macros.size() >= MAX_MACROS) return;
             if (!t.startsWith("/")) t = "/" + t;
             FlutiConfig.Macro m = new FlutiConfig.Macro(t, -1);
-            cfg.macros.add(m); listening = m; cmdField.setText("");
+            cfg.macros.add(m);
+            listening = m;
+            cmdField.setText("");
         }).dimensions(0, 0, 52, 20).build();
+
         nameField = new TextFieldWidget(textRenderer, 0, 0, 100, 20, Text.literal("mark"));
         nameField.setMaxLength(24);
+
         markBtn = ButtonWidget.builder(Text.literal("+"), b -> {
-            if (tab == 5) { if (Profiles.saveAs(nameField.getText())) msg("m.saved"); }
-            else if (tab == 9) {
+            if (tab == 5) {
+                if (Profiles.saveAs(nameField.getText())) msg("m.saved");
+            } else if (tab == 9) {
                 String friend = nameField.getText().trim();
-                if (!friend.isEmpty() && !cfg.friends.contains(friend) && cfg.friends.size() < 100) cfg.friends.add(friend);
-            } else WaypointManager.add(nameField.getText());
+                if (!friend.isEmpty() && !cfg.friends.contains(friend) && cfg.friends.size() < 100) {
+                    cfg.friends.add(friend);
+                }
+            } else {
+                WaypointManager.add(nameField.getText());
+            }
             nameField.setText("");
         }).dimensions(0, 0, 52, 20).build();
-        addDrawableChild(cmdField); addDrawableChild(addBtn);
-        addDrawableChild(nameField); addDrawableChild(markBtn);
+
+        addDrawableChild(cmdField);
+        addDrawableChild(addBtn);
+        addDrawableChild(nameField);
+        addDrawableChild(markBtn);
     }
 
-    @Override public void renderBackground(DrawContext ctx, int mx, int my, float d) { ctx.fill(0, 0, width, height, 0x90000000); }
+    @Override
+    public void renderBackground(DrawContext ctx, int mx, int my, float d) {
+        ctx.fill(0, 0, width, height, 0x90000000);
+    }
 
     private int stripX(int i, TextRenderer tr) {
         int x = cx();
-        for (int k = 0; k < i; k++) x += tr.getWidth(Lang.get(SUBS[tab][k])) + 18;
+        for (int k = 0; k < i; k++) {
+            x += tr.getWidth(Lang.get(SUBS[tab][k])) + 18;
+        }
         return x;
     }
 
-    @Override public void render(DrawContext ctx, int mx, int my, float d) {
+    @Override
+    public void render(DrawContext ctx, int mx, int my, float d) {
         renderBackground(ctx, mx, my, d);
         int acc = accent();
+
         ctx.fill(px - 2, py - 2, px + pw + 2, py + ph + 2, Opts.dim(acc, 0.25f));
         ctx.fill(px - 1, py - 1, px + pw + 1, py + ph + 1, Opts.dim(acc, 0.7f));
         ctx.fillGradient(px, py, px + pw, py + ph, 0xF0261340, 0xF00A0618);
         ctx.fillGradient(px, py, px + pw, py + TOP, Opts.dim(acc, 0.5f), 0xFF14141E);
         ctx.fill(px, py + TOP, px + pw, py + TOP + 1, acc);
         ctx.drawText(textRenderer, "Fluti Visuals", px + 10, py + 9, 0xFFFFFFFF, true);
+
         String ver = "v0.7.0";
         ctx.drawText(textRenderer, ver, px + pw - 8 - textRenderer.getWidth(ver), py + 9, 0xFFB8B8CC, false);
         ctx.fill(px, py + TOP + 1, px + SIDE, py + ph, SIDEBG);
@@ -598,37 +799,51 @@ public class ClickGuiScreen extends Screen {
         for (int i = 0; i < TAB_KEYS.length; i++) {
             int ty = py + TOP + 7 + i * 22;
             boolean hov = mx >= px + 5 && mx <= px + SIDE - 5 && my >= ty && my <= ty + 20;
-            ctx.fill(px + 5, ty, px + SIDE - 5, ty + 20, i == tab ? Opts.dim(acc, 0.3f) : hov ? 0xFF1E1E2C : 0x00000000);
+            ctx.fill(px + 5, ty, px + SIDE - 5, ty + 20,
+                    i == tab ? Opts.dim(acc, 0.3f) : hov ? 0xFF1E1E2C : 0x00000000);
             if (i == tab) ctx.fill(px + 5, ty, px + 7, ty + 20, acc);
             ctx.drawText(textRenderer, textRenderer.trimToWidth(Lang.get(TAB_KEYS[i]), SIDE - 20), px + 13, ty + 6,
                     i == tab ? 0xFFFFFFFF : 0xFF9999AA, false);
         }
 
-        if (hasSubs()) {                                   // під-вкладки
+        if (hasSubs()) {
             int sy = py + TOP + 6;
             for (int i = 0; i < SUBS[tab].length; i++) {
                 String name = Lang.get(SUBS[tab][i]);
-                int sx = stripX(i, textRenderer), sw = textRenderer.getWidth(name) + 12;
-                boolean on = i == sub[tab], hov = mx >= sx && mx <= sx + sw && my >= sy && my <= sy + 16;
+                int sx = stripX(i, textRenderer);
+                int sw = textRenderer.getWidth(name) + 12;
+                boolean on = i == sub[tab];
+                boolean hov = mx >= sx && mx <= sx + sw && my >= sy && my <= sy + 16;
+
                 ctx.fill(sx, sy, sx + sw, sy + 16, on ? Opts.dim(acc, 0.35f) : hov ? 0xFF22222F : 0xFF181822);
                 if (on) ctx.fill(sx, sy + 15, sx + sw, sy + 16, acc);
                 ctx.drawText(textRenderer, name, sx + 6, sy + 4, on ? 0xFFFFFFFF : 0xFF9999AA, false);
             }
         }
 
-        int top = ctop(), vh = viewH(), x = cx(), w = cw();
+        int top = ctop();
+        int vh = viewH();
+        int x = cx();
+        int w = cw();
         int y = top - scroll[sIdx()];
+
         ctx.enableScissor(x - 2, top, x + w + 2, top + vh);
+
         for (Row r : rows()) {
             int h = r.h();
             boolean hov = mx >= x && mx <= x + w && my >= Math.max(y, top) && my <= Math.min(y + h, top + vh);
-            if (y + h > top && y < top + vh) r.render(ctx, textRenderer, x, y, w, hov);
+            if (y + h > top && y < top + vh) {
+                r.render(ctx, textRenderer, x, y, w, hov);
+            }
             y += h + GAP;
         }
+
         ctx.disableScissor();
+
         contentH = y - (top - scroll[sIdx()]);
         int max = Math.max(0, contentH - vh);
         scroll[sIdx()] = Math.max(0, Math.min(max, scroll[sIdx()]));
+
         if (max > 0) {
             int barH = Math.max(14, vh * vh / contentH);
             int barY = top + (int) ((vh - barH) * (scroll[sIdx()] / (float) max));
@@ -637,86 +852,132 @@ public class ClickGuiScreen extends Screen {
         }
 
         int fy = py + ph - 28;
-        cmdField.setX(cx()); cmdField.setY(fy); cmdField.setWidth(cw() - 56);
-        addBtn.setX(cx() + cw() - 52); addBtn.setY(fy);
-        nameField.setX(cx()); nameField.setY(fy); nameField.setWidth(cw() - 56);
-        markBtn.setX(cx() + cw() - 52); markBtn.setY(fy);
+        cmdField.setX(cx());
+        cmdField.setY(fy);
+        cmdField.setWidth(cw() - 56);
+        addBtn.setX(cx() + cw() - 52);
+        addBtn.setY(fy);
+        nameField.setX(cx());
+        nameField.setY(fy);
+        nameField.setWidth(cw() - 56);
+        markBtn.setX(cx() + cw() - 52);
+        markBtn.setY(fy);
+
         cmdField.setPlaceholder(Text.literal(Lang.get("ph.cmd")));
         nameField.setPlaceholder(Text.literal(tab == 5 ? Lang.get("ph.profile") : tab == 9 ? Lang.get("friends.add") : Lang.get("ph.mark")));
         addBtn.setMessage(Text.literal(Lang.get("b.add")));
         markBtn.setMessage(Text.literal(Lang.get("b.add")));
-        cmdField.visible = macroField(); addBtn.visible = macroField();
-        nameField.visible = tab == 4 || tab == 5 || tab == 9; markBtn.visible = tab == 4 || tab == 5 || tab == 9;
+
+        cmdField.visible = macroField();
+        addBtn.visible = macroField();
+        nameField.visible = tab == 4 || tab == 5 || tab == 9;
+        markBtn.visible = tab == 4 || tab == 5 || tab == 9;
+
         super.render(ctx, mx, my, d);
     }
 
     private void play(int kind) {
         if (!cfg.guiSounds) return;
+
         switch (kind) {
             case ON -> SoundLibrary.ui("block.amethyst_block.chime", 1.8f, 0.5f);
             case OFF -> SoundLibrary.ui("block.note_block.bass", 0.8f, 0.5f);
             case TAB -> SoundLibrary.ui("block.note_block.harp", 1.5f, 0.35f);
             case DEL -> SoundLibrary.ui("block.glass.break", 1.6f, 0.25f);
             case CLICK -> SoundLibrary.ui("ui.button.click", 1.1f, 0.5f);
-            default -> { }
+            default -> {
+            }
         }
     }
 
-    @Override public boolean mouseClicked(Click click, boolean doubled) {
-        double mx = click.x(), my = click.y();
-        if (mx >= px && mx <= px + pw && my >= py && my <= py + TOP) {     // тягнемо меню за шапку
-            dragging = true; dragDX = mx - px; dragDY = my - py; dragAcc = 0;
+    @Override
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mx = click.x();
+        double my = click.y();
+
+        if (mx >= px && mx <= px + pw && my >= py && my <= py + TOP) {
+            dragging = true;
+            dragDX = mx - px;
+            dragDY = my - py;
+            dragAcc = 0;
             play(CLICK);
             return true;
         }
+
         for (int i = 0; i < TAB_KEYS.length; i++) {
             int ty = py + TOP + 7 + i * 22;
             if (mx >= px + 5 && mx <= px + SIDE - 5 && my >= ty && my <= ty + 20) {
                 if (tab != i) play(TAB);
-                tab = i; listening = null; pickKey = null; pickId = null; return true;
+                tab = i;
+                listening = null;
+                pickKey = null;
+                pickId = null;
+                return true;
             }
         }
+
         if (hasSubs()) {
             int sy = py + TOP + 6;
             for (int i = 0; i < SUBS[tab].length; i++) {
-                int sx = stripX(i, textRenderer), sw = textRenderer.getWidth(Lang.get(SUBS[tab][i])) + 12;
+                int sx = stripX(i, textRenderer);
+                int sw = textRenderer.getWidth(Lang.get(SUBS[tab][i])) + 12;
                 if (mx >= sx && mx <= sx + sw && my >= sy && my <= sy + 16) {
                     if (sub[tab] != i) play(TAB);
-                    sub[tab] = i; listening = null; pickKey = null; pickId = null; return true;
+                    sub[tab] = i;
+                    listening = null;
+                    pickKey = null;
+                    pickId = null;
+                    return true;
                 }
             }
         }
+
         if (super.mouseClicked(click, doubled)) return true;
-        int top = ctop(), vh = viewH(), x = cx(), w = cw();
+
+        int top = ctop();
+        int vh = viewH();
+        int x = cx();
+        int w = cw();
+
         if (my < top || my > top + vh) return false;
+
         int y = top - scroll[sIdx()];
         for (Row r : rows()) {
             int h = r.h();
             if (mx >= x && mx <= x + w && my >= y && my < y + h) {
                 int res = r.click(mx, x, w, click.button());
                 if (res >= 0) {
-                    if (r.isSlider()) { slider = r; lastTickX = mx; }
+                    if (r.isSlider()) {
+                        slider = r;
+                        lastTickX = mx;
+                    }
                     play(res);
                     return true;
                 }
             }
             y += h + GAP;
         }
+
         return false;
     }
 
-    @Override public boolean mouseDragged(Click click, double dx, double dy) {
+    @Override
+    public boolean mouseDragged(Click click, double dx, double dy) {
         if (dragging) {
-            int ox = px, oy = py;
-            px = (int) (click.x() - dragDX); py = (int) (click.y() - dragDY);
+            int ox = px;
+            int oy = py;
+            px = (int) (click.x() - dragDX);
+            py = (int) (click.y() - dragDY);
             clampPos();
             dragAcc += Math.abs(px - ox) + Math.abs(py - oy);
+
             if (dragAcc >= 24 && cfg.guiSounds) {
                 dragAcc = 0;
                 SoundLibrary.ui("block.note_block.hat", 1.3f + (float) Math.random() * 0.5f, 0.25f);
             }
             return true;
         }
+
         if (slider != null) {
             slider.click(click.x(), cx(), cw(), 0);
             if (Math.abs(click.x() - lastTickX) >= 10 && cfg.guiSounds) {
@@ -725,43 +986,67 @@ public class ClickGuiScreen extends Screen {
             }
             return true;
         }
+
         return super.mouseDragged(click, dx, dy);
     }
 
-    @Override public boolean mouseReleased(Click click) { slider = null; dragging = false; return super.mouseReleased(click); }
+    @Override
+    public boolean mouseReleased(Click click) {
+        slider = null;
+        dragging = false;
+        return super.mouseReleased(click);
+    }
 
-    @Override public boolean mouseScrolled(double mx, double my, double hAmount, double vAmount) {
+    @Override
+    public boolean mouseScrolled(double mx, double my, double hAmount, double vAmount) {
         scroll[sIdx()] -= (int) (vAmount * 18);
         return true;
     }
 
-    @Override public boolean keyPressed(KeyInput input) {
+    @Override
+    public boolean keyPressed(KeyInput input) {
         if (pickKey != null) {
-            if (input.key() != GLFW.GLFW_KEY_ESCAPE) pickKey.accept(input.key());
-            pickKey = null; pickId = null; return true;
+            if (input.key() != GLFW.GLFW_KEY_ESCAPE) {
+                pickKey.accept(input.key());
+            }
+            pickKey = null;
+            pickId = null;
+            return true;
         }
+
         if (listening != null) {
-            if (input.key() != GLFW.GLFW_KEY_ESCAPE) listening.key = input.key();
-            listening = null; return true;
+            if (input.key() != GLFW.GLFW_KEY_ESCAPE) {
+                listening.key = input.key();
+            }
+            listening = null;
+            return true;
         }
+
         return super.keyPressed(input);
     }
 
-    /** Файли можна класти в папки config/fluti/sounds і config/fluti/songs або перетягнути сюди. */
-    @Override public void onFilesDropped(List<Path> paths) {
+    @Override
+    public void onFilesDropped(List<Path> paths) {
         int ok = 0;
         String err = null;
         boolean song = tab == 1 && sub[1] == 1;
+
         for (Path p : paths) {
             String n = p.getFileName().toString();
             String low = n.toLowerCase(Locale.ROOT);
+
             try {
                 if (low.endsWith(".ogg")) {
                     String bad = OggPlayer.validate(p);
-                    if (bad != null) { err = bad; continue; }
+                    if (bad != null) {
+                        err = bad;
+                        continue;
+                    }
+
                     Path dir = song ? LyricsPlayer.dir() : SoundLibrary.dir();
                     Files.createDirectories(dir);
                     Files.copy(p, dir.resolve(n), StandardCopyOption.REPLACE_EXISTING);
+
                     if (song) cfg.song = n.substring(0, n.length() - 4);
                     ok++;
                 } else if (low.endsWith(".lrc") || low.endsWith(".srt") || low.endsWith(".vtt")) {
@@ -771,14 +1056,22 @@ public class ClickGuiScreen extends Screen {
                     Files.copy(p, LyricsPlayer.dir().resolve(target + ext), StandardCopyOption.REPLACE_EXISTING);
                     ok++;
                 }
-            } catch (Exception e) { err = "Cannot copy " + n; }
+            } catch (Exception e) {
+                err = "Cannot copy " + n;
+            }
         }
-        if (ok > 0) msg("m.dropped"); else if (err != null) msgRaw(err);
+
+        if (ok > 0) msg("m.dropped");
+        else if (err != null) msgRaw(err);
     }
 
-    @Override public boolean shouldPause() { return false; }
+    @Override
+    public boolean shouldPause() {
+        return false;
+    }
 
-    @Override public void removed() {
+    @Override
+    public void removed() {
         ConfigManager.save();
         if (cfg.guiSounds) SoundLibrary.ui("block.amethyst_block.chime", 0.8f, 0.4f);
     }
